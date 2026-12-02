@@ -3,984 +3,184 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Khoảnh Khắc - Không Gian Chia Sẻ Ảnh Cộng Đồng</title>
-    <!-- Tailwind CSS -->
+    <title>Khoảnh Khắc - Chia Sẻ Ảnh Cộng Đồng</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f0f9ff',
-                            100: '#e0f2fe',
-                            500: '#0ea5e9',
-                            600: '#0284c7',
-                            700: '#0369a1',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* Tùy chỉnh thanh cuộn và hiệu ứng mượt mà */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        
-        /* Bố cục Masonry sử dụng CSS Columns */
-        .masonry-grid {
-            column-count: 1;
-            column-gap: 1.5rem;
-        }
-        @media (min-width: 640px) {
-            .masonry-grid { column-count: 2; }
-        }
-        @media (min-width: 1024px) {
-            .masonry-grid { column-count: 3; }
-        }
-        @media (min-width: 1280px) {
-            .masonry-grid { column-count: 4; }
-        }
-        
-        .masonry-item {
-            break-inside: avoid;
-            margin-bottom: 1.5rem;
-        }
-
-        /* Hiệu ứng nhịp tim khi nhấn thích */
-        @keyframes heartBeat {
-            0% { transform: scale(1); }
-            25% { transform: scale(1.3); }
-            50% { transform: scale(0.95); }
-            100% { transform: scale(1); }
-        }
-        .animate-heartbeat {
-            animation: heartBeat 0.4s ease-in-out;
-        }
+        .masonry { column-count: 1; column-gap: 1.5rem; }
+        @media (min-width: 640px) { .masonry { column-count: 2; } }
+        @media (min-width: 1024px) { .masonry { column-count: 3; } }
+        @media (min-width: 1280px) { .masonry { column-count: 4; } }
+        .masonry-item { break-inside: avoid; margin-bottom: 1.5rem; }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-gray-50 text-gray-800 font-sans">
 
-    <!-- Thanh điều hướng (Header) -->
-    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16 gap-4">
-                <!-- Logo -->
-                <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetFilters()">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
-                        <i class="fa-solid fa-camera-retro text-lg"></i>
-                    </div>
-                    <div>
-                        <span class="font-bold text-xl tracking-tight bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">Khoảnh Khắc</span>
-                        <span class="hidden sm:inline-block text-xs font-medium text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full ml-1">Cộng đồng</span>
-                    </div>
-                </div>
-
-                <!-- Thanh tìm kiếm (Desktop & Tablet) -->
-                <div class="hidden md:flex flex-1 max-w-md mx-4">
-                    <div class="relative w-full">
-                        <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm"></i>
-                        </div>
-                        <input type="text" id="searchInput" placeholder="Tìm kiếm tiêu đề, mô tả, tác giả..." 
-                            class="block w-full pl-10 pr-4 py-2 bg-slate-100/80 border border-transparent rounded-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition-all">
-                    </div>
-                </div>
-
-                <!-- Nút hành động -->
-                <div class="flex items-center gap-3">
-                    <button onclick="openUploadModal()" class="inline-flex items-center gap-2 bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 text-white font-medium text-sm px-4 py-2.5 rounded-full shadow-md shadow-sky-500/25 hover:shadow-lg hover:shadow-sky-500/30 transition-all active:scale-95">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
-                        <span>Đăng ảnh mới</span>
-                    </button>
-                </div>
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-camera-retro text-2xl text-indigo-600"></i>
+                <h1 class="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Khoảnh Khắc</h1>
             </div>
-
-            <!-- Thanh tìm kiếm cho Mobile -->
-            <div class="pb-3 md:hidden">
-                <div class="relative w-full">
-                    <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-sm"></i>
-                    </div>
-                    <input type="text" id="mobileSearchInput" placeholder="Tìm kiếm ảnh..." 
-                        class="block w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent rounded-full text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-sky-500 transition-all">
-                </div>
-            </div>
+            <button onclick="openModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-full font-medium transition flex items-center space-x-2 shadow-md">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span>Đăng ảnh mới</span>
+            </button>
         </div>
     </header>
 
-    <!-- Phần Hero Banner & Bộ lọc -->
-    <section class="bg-white border-b border-slate-200/60 pt-8 pb-6">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-8">
-                <h1 class="text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight mb-3">
-                    Lưu giữ & Sẻ chia từng khung hình
-                </h1>
-                <p class="text-slate-500 text-sm sm:text-base">
-                    Nơi kết nối những tâm hồn yêu nhiếp ảnh. Tải lên bức ảnh đẹp nhất của bạn và truyền cảm hứng cho mọi người ngay hôm nay.
-                </p>
-            </div>
-
-            <!-- Thanh lọc danh mục -->
-            <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <div class="flex items-center gap-2 overflow-x-auto pb-2 sm:pb-0 w-full sm:w-auto no-scrollbar" id="categoryFilters">
-                    <button data-category="all" class="filter-btn active px-4 py-2 rounded-full text-sm font-medium bg-slate-900 text-white transition-all whitespace-nowrap">
-                        Tất cả ảnh
-                    </button>
-                    <button data-category="phong-canh" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all whitespace-nowrap">
-                        <i class="fa-solid fa-mountain-sun mr-1.5 text-emerald-500"></i>Phong cảnh
-                    </button>
-                    <button data-category="doi-song" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all whitespace-nowrap">
-                        <i class="fa-solid fa-mug-hot mr-1.5 text-amber-500"></i>Đời sống
-                    </button>
-                    <button data-category="nghe-thuat" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all whitespace-nowrap">
-                        <i class="fa-solid fa-palette mr-1.5 text-purple-500"></i>Nghệ thuật
-                    </button>
-                    <button data-category="favorites" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all whitespace-nowrap">
-                        <i class="fa-solid fa-heart mr-1.5 text-rose-500"></i>Đã thích (<span id="favCountBadge">0</span>)
-                    </button>
-                </div>
-
-                <div class="flex items-center gap-2 text-sm text-slate-500 ml-auto">
-                    <span>Sắp xếp:</span>
-                    <select id="sortSelect" class="bg-slate-100 border-none rounded-lg px-3 py-1.5 text-slate-700 font-medium focus:ring-2 focus:ring-sky-500 cursor-pointer">
-                        <option value="newest">Mới nhất</option>
-                        <option value="popular">Nhiều tim nhất</option>
-                    </select>
-                </div>
-            </div>
+    <!-- Main Gallery -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <div id="loading" class="text-center py-12 text-gray-500">
+            <i class="fas fa-spinner fa-spin text-3xl mb-2 text-indigo-600"></i>
+            <p>Đang tải kho ảnh cộng đồng...</p>
         </div>
-    </section>
-
-    <!-- Khu vực hiển thị lưới ảnh (Main Gallery) -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <!-- Thống kê nhanh -->
-        <div class="flex items-center justify-between mb-6 text-sm text-slate-500">
-            <p>Đang hiển thị <strong id="photoCount" class="text-slate-800">0</strong> tác phẩm</p>
-            <button onclick="resetDemoData()" class="text-xs text-slate-400 hover:text-sky-600 underline transition-colors" title="Khôi phục dữ liệu mẫu ban đầu">
-                Khôi phục ảnh mẫu
-            </button>
-        </div>
-
-        <!-- Lưới Masonry -->
-        <div id="galleryGrid" class="masonry-grid">
-            <!-- Các thẻ ảnh sẽ được render bằng JavaScript -->
-        </div>
-
-        <!-- Trạng thái trống khi tìm kiếm không thấy -->
-        <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
-            <div class="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 text-3xl mb-4">
-                <i class="fa-regular fa-images"></i>
-            </div>
-            <h3 class="text-lg font-semibold text-slate-800 mb-1">Không tìm thấy bức ảnh nào</h3>
-            <p class="text-slate-500 text-sm max-w-md mb-6">Thử thay đổi từ khóa tìm kiếm, chọn danh mục khác hoặc tự tay đăng tải một bức ảnh mới nhé!</p>
-            <button onclick="openUploadModal()" class="px-5 py-2.5 bg-sky-500 hover:bg-sky-600 text-white text-sm font-medium rounded-full transition-all shadow-sm">
-                <i class="fa-solid fa-plus mr-1.5"></i>Tải ảnh lên ngay
-            </button>
-        </div>
+        <div id="gallery" class="masonry"></div>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 py-6 mt-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-slate-500">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-camera-retro text-sky-500"></i>
-                <span class="font-semibold text-slate-700">Khoảnh Khắc Gallery</span>
-                <span>• Dữ liệu được lưu trữ an toàn trên trình duyệt của bạn.</span>
+    <!-- Upload Modal -->
+    <div id="uploadModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Chia sẻ khoảnh khắc</h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600"><i class="fas fa-times text-xl"></i></button>
             </div>
-            <p>© 2026 Cộng đồng Chia sẻ Ảnh Việt Nam.</p>
-        </div>
-    </footer>
-
-    <!-- ========================================== -->
-    <!-- MODAL TẢI ẢNH LÊN (UPLOAD MODAL)           -->
-    <!-- ========================================== -->
-    <div id="uploadModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <!-- Nền mờ -->
-        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="closeUploadModal()"></div>
-
-        <div class="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-            <div class="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all sm:my-8 w-full max-w-lg border border-slate-100">
-                <!-- Header Modal -->
-                <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-                    <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-cloud-arrow-up text-sky-500"></i>
-                        Chia sẻ ảnh mới
-                    </h3>
-                    <button onclick="closeUploadModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors">
-                        <i class="fa-solid fa-xmark text-lg"></i>
-                    </button>
-                </div>
-
-                <!-- Form Tải Ảnh -->
-                <form id="uploadForm" class="p-6 space-y-5">
-                    <!-- Vùng Kéo Thả / Chọn Tệp -->
-                    <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-2">Chọn hình ảnh <span class="text-rose-500">*</span></label>
-                        
-                        <div id="dropZone" class="relative border-2 border-dashed border-slate-300 hover:border-sky-500 rounded-2xl p-6 text-center cursor-pointer bg-slate-50/50 hover:bg-sky-50/30 transition-all group">
-                            <input type="file" id="fileInput" accept="image/*" class="hidden">
-                            
-                            <!-- Giao diện mặc định khi chưa chọn ảnh -->
-                            <div id="dropZonePrompt" class="space-y-2 py-4">
-                                <div class="w-14 h-14 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
-                                    <i class="fa-regular fa-image text-2xl"></i>
-                                </div>
-                                <div class="text-sm text-slate-600">
-                                    <span class="font-semibold text-sky-600">Nhấn để chọn ảnh</span> hoặc kéo thả vào đây
-                                </div>
-                                <p class="text-xs text-slate-400">Hỗ trợ JPG, PNG, WEBP, GIF (Tự động tối ưu dung lượng)</p>
-                            </div>
-
-                            <!-- Giao diện xem trước ảnh đã chọn -->
-                            <div id="imagePreviewContainer" class="hidden relative">
-                                <img id="imagePreview" src="" alt="Xem trước" class="max-h-60 mx-auto rounded-xl object-contain shadow-sm">
-                                <button type="button" onclick="clearSelectedImage(event)" class="absolute top-2 right-2 bg-slate-900/75 hover:bg-rose-600 text-white text-xs px-2.5 py-1.5 rounded-lg backdrop-blur-sm transition-colors flex items-center gap-1">
-                                    <i class="fa-solid fa-trash-can"></i> Đổi ảnh
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Tiêu đề ảnh -->
-                    <div>
-                        <label for="photoTitle" class="block text-sm font-medium text-slate-700 mb-1.5">Tiêu đề bức ảnh <span class="text-rose-500">*</span></label>
-                        <input type="text" id="photoTitle" required maxlength="80" placeholder="Ví dụ: Hoàng hôn trên vịnh Hạ Long..." 
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 transition-all">
-                    </div>
-
-                    <!-- Danh mục & Tên tác giả -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="photoCategory" class="block text-sm font-medium text-slate-700 mb-1.5">Chủ đề</label>
-                            <select id="photoCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20">
-                                <option value="phong-canh">Phong cảnh</option>
-                                <option value="doi-song">Đời sống</option>
-                                <option value="nghe-thuat">Nghệ thuật</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="photoAuthor" class="block text-sm font-medium text-slate-700 mb-1.5">Tên của bạn</label>
-                            <input type="text" id="photoAuthor" maxlength="40" placeholder="Ẩn danh" 
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20">
-                        </div>
-                    </div>
-
-                    <!-- Mô tả ngắn -->
-                    <div>
-                        <label for="photoDesc" class="block text-sm font-medium text-slate-700 mb-1.5">Câu chuyện / Mô tả ngắn</label>
-                        <textarea id="photoDesc" rows="2" maxlength="250" placeholder="Chia sẻ đôi dòng cảm xúc hoặc địa điểm chụp bức ảnh này..." 
-                            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/20 resize-none"></textarea>
-                    </div>
-
-                    <!-- Nút Submit -->
-                    <div class="pt-2 flex items-center justify-end gap-3 border-t border-slate-100">
-                        <button type="button" onclick="closeUploadModal()" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
-                            Hủy bỏ
-                        </button>
-                        <button type="submit" id="submitUploadBtn" class="px-6 py-2.5 rounded-xl text-sm font-medium text-white bg-gradient-to-r from-sky-500 to-indigo-600 hover:from-sky-600 hover:to-indigo-700 shadow-md shadow-sky-500/20 transition-all flex items-center gap-2">
-                            <i class="fa-solid fa-paper-plane"></i>
-                            <span>Đăng lên ngay</span>
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- ========================================== -->
-    <!-- MODAL XEM PHÓNG TO ẢNH (LIGHTBOX)          -->
-    <!-- ========================================== -->
-    <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-6" onclick="closeLightbox(event)">
-        <!-- Nút đóng Lightbox -->
-        <button onclick="closeLightbox(event, true)" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors">
-            <i class="fa-solid fa-xmark text-xl"></i>
-        </button>
-
-        <!-- Nội dung Lightbox -->
-        <div class="max-w-5xl w-full bg-white rounded-2xl overflow-hidden shadow-2xl flex flex-col lg:flex-row max-h-[90vh]" onclick="event.stopPropagation()">
-            <!-- Khung ảnh lớn -->
-            <div class="flex-1 bg-slate-900 flex items-center justify-center overflow-hidden min-h-[300px] max-h-[60vh] lg:max-h-[85vh]">
-                <img id="lightboxImg" src="" alt="Chi tiết ảnh" class="max-w-full max-h-full object-contain">
-            </div>
-
-            <!-- Cột thông tin chi tiết bên phải -->
-            <div class="w-full lg:w-96 p-6 flex flex-col justify-between bg-white overflow-y-auto">
+            <form id="uploadForm" class="space-y-4">
                 <div>
-                    <!-- Tác giả & Thời gian -->
-                    <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                        <div class="flex items-center gap-3">
-                            <div id="lightboxAvatar" class="w-10 h-10 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-white font-bold flex items-center justify-center text-sm shadow-sm">
-                                A
-                            </div>
-                            <div>
-                                <h4 id="lightboxAuthor" class="font-semibold text-slate-900 text-sm">Tác giả</h4>
-                                <p id="lightboxDate" class="text-xs text-slate-400">Vừa xong</p>
-                            </div>
-                        </div>
-                        <span id="lightboxCategoryBadge" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
-                            Phong cảnh
-                        </span>
-                    </div>
-
-                    <!-- Tiêu đề & Mô tả -->
-                    <div class="py-5 space-y-3">
-                        <h2 id="lightboxTitle" class="text-xl font-bold text-slate-900 leading-snug">Tiêu đề ảnh</h2>
-                        <p id="lightboxDesc" class="text-slate-600 text-sm leading-relaxed">Mô tả chi tiết bức ảnh...</p>
-                    </div>
+                    <label class="block text-sm font-medium mb-1">Chọn ảnh từ máy</label>
+                    <input type="file" id="imageInput" accept="image/*" required class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
                 </div>
-
-                <!-- Thanh tương tác dưới cùng -->
-                <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <button id="lightboxLikeBtn" onclick="toggleLikeFromLightbox()" class="flex-1 py-2.5 px-4 rounded-xl border border-slate-200 hover:border-rose-200 hover:bg-rose-50 text-slate-700 font-medium text-sm flex items-center justify-center gap-2 transition-all">
-                        <i id="lightboxLikeIcon" class="fa-regular fa-heart text-lg"></i>
-                        <span id="lightboxLikeCount">0</span> Thích
-                    </button>
-
-                    <button onclick="downloadCurrentImage()" class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm flex items-center justify-center gap-2 transition-colors" title="Tải ảnh này về máy">
-                        <i class="fa-solid fa-download"></i>
-                    </button>
-
-                    <button id="lightboxDeleteBtn" onclick="deleteCurrentImage()" class="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium text-sm flex items-center justify-center gap-2 transition-colors" title="Xóa ảnh này">
-                        <i class="fa-solid fa-trash-can"></i>
-                    </button>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Tên người đăng</label>
+                    <input type="text" id="authorInput" placeholder="Ví dụ: Minh Anh" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 </div>
-            </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Mô tả bức ảnh</label>
+                    <input type="text" id="captionInput" placeholder="Viết gì đó về bức ảnh này..." required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <button type="submit" id="submitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 rounded-lg font-medium transition">
+                    Đăng lên cho mọi người xem
+                </button>
+            </form>
         </div>
     </div>
 
-    <!-- Thông báo nổi (Toast Notification) -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    <!-- ========================================== -->
-    <!-- JAVASCRIPT LOGIC                           -->
-    <!-- ========================================== -->
-    <script>
-        // Khóa lưu trữ trong LocalStorage
-        const STORAGE_KEY = 'khoanh_khac_gallery_photos_v1';
-
-        // Dữ liệu ảnh mẫu chất lượng cao từ Unsplash (kèm fallback nếu mất mạng)
-        const SAMPLE_PHOTOS = [
-            {
-                id: 'sample-1',
-                title: 'Bình minh trên đỉnh Tà Xùa',
-                description: 'Biển mây bồng bềnh đón những tia nắng đầu tiên của ngày mới tại vùng cao Tây Bắc.',
-                author: 'Minh Khôi',
-                category: 'phong-canh',
-                imageUrl: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80',
-                likes: 42,
-                liked: false,
-                createdAt: Date.now() - 86400000 * 3
-            },
-            {
-                id: 'sample-2',
-                title: 'Góc nhỏ bình yên chiều cuối tuần',
-                description: 'Một tách cà phê ấm nóng và cuốn sách hay bên khung cửa sổ ngập nắng.',
-                author: 'Thảo Nguyên',
-                category: 'doi-song',
-                imageUrl: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80',
-                likes: 28,
-                liked: true,
-                createdAt: Date.now() - 86400000 * 2
-            },
-            {
-                id: 'sample-3',
-                title: 'Sắc màu kiến trúc đương đại',
-                description: 'Sự giao thoa giữa ánh sáng tự nhiên và những đường nét hình học tối giản.',
-                author: 'Hoàng Nam',
-                category: 'nghe-thuat',
-                imageUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80',
-                likes: 35,
-                liked: false,
-                createdAt: Date.now() - 86400000 * 1.5
-            },
-            {
-                id: 'sample-4',
-                title: 'Hoàng hôn tím bên bờ biển',
-                description: 'Khoảnh khắc mặt trời khuất dần sau đường chân trời, để lại bầu trời rực rỡ sắc màu.',
-                author: 'Lan Anh',
-                category: 'phong-canh',
-                imageUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
-                likes: 64,
-                liked: false,
-                createdAt: Date.now() - 86400000
-            },
-            {
-                id: 'sample-5',
-                title: 'Nhịp sống phố thị về đêm',
-                description: 'Ánh đèn neon phản chiếu trên mặt đường sau cơn mưa rào bất chợt.',
-                author: 'Tuấn Kiệt',
-                category: 'doi-song',
-                imageUrl: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?auto=format&fit=crop&w=800&q=80',
-                likes: 19,
-                liked: false,
-                createdAt: Date.now() - 3600000 * 12
-            },
-            {
-                id: 'sample-6',
-                title: 'Vũ điệu của ánh sáng và bóng tối',
-                description: 'Nghệ thuật sắp đặt ánh sáng tạo nên chiều sâu đầy mê hoặc cho không gian.',
-                author: 'Hà My',
-                category: 'nghe-thuat',
-                imageUrl: 'https://images.unsplash.com/photo-1541701494587-cb58502866ab?auto=format&fit=crop&w=800&q=80',
-                likes: 51,
-                liked: false,
-                createdAt: Date.now() - 3600000 * 5
-            }
-        ];
-
-        // Trạng thái ứng dụng
-        let photos = [];
-        let currentCategory = 'all';
-        let currentSort = 'newest';
-        let searchQuery = '';
-        let selectedImageBase64 = null;
-        let currentLightboxPhotoId = null;
-
-        // Bản đồ tên danh mục
-        const CATEGORY_LABELS = {
-            'phong-canh': 'Phong cảnh',
-            'doi-song': 'Đời sống',
-            'nghe-thuat': 'Nghệ thuật'
+        // ==========================================
+        // DÁN MÃ CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY:
+        const firebaseConfig = {
+            apiKey: "DÁN_API_KEY_CỦA_BẠN",
+            authDomain: "DÁN_AUTH_DOMAIN_CỦA_BẠN",
+            projectId: "DÁN_PROJECT_ID_CỦA_BẠN",
+            storageBucket: "DÁN_STORAGE_BUCKET_CỦA_BẠN",
+            messagingSenderId: "DÁN_SENDER_ID_CỦA_BẠN",
+            appId: "DÁN_APP_ID_CỦA_BẠN"
         };
+        // ==========================================
 
-        // Khởi tạo ứng dụng khi tải trang
-        document.addEventListener('DOMContentLoaded', () => {
-            loadPhotosFromStorage();
-            setupEventListeners();
-            renderGallery();
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const photosCol = collection(db, "photos");
+
+        // Hàm nén ảnh tự động để lưu mượt mà trên Firestore
+        function compressImage(file) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        const maxWidth = 800;
+                        const scale = maxWidth / img.width;
+                        canvas.width = img.width > maxWidth ? maxWidth : img.width;
+                        canvas.height = img.width > maxWidth ? img.height * scale : img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.7));
+                    };
+                };
+            });
+        }
+
+        // Lắng nghe dữ liệu thời gian thực
+        const q = query(photosCol, orderBy("createdAt", "desc"));
+        onSnapshot(q, (snapshot) => {
+            document.getElementById('loading').style.display = 'none';
+            const gallery = document.getElementById('gallery');
+            gallery.innerHTML = '';
+            snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                const card = document.createElement('div');
+                card.className = 'masonry-item bg-white rounded-xl shadow-sm overflow-hidden border border-gray-100 hover:shadow-md transition';
+                card.innerHTML = `
+                    <img src="${data.imageUrl}" alt="${data.caption}" class="w-full h-auto object-cover">
+                    <div class="p-4">
+                        <p class="text-gray-800 font-medium mb-2">${data.caption}</p>
+                        <div class="flex justify-between items-center text-sm text-gray-500">
+                            <span><i class="fas fa-user-circle mr-1"></i>${data.author}</span>
+                            <button onclick="likePhoto('${docSnap.id}')" class="flex items-center space-x-1 text-pink-500 hover:bg-pink-50 px-2 py-1 rounded-full transition">
+                                <i class="fas fa-heart"></i>
+                                <span>${data.likes || 0}</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                gallery.appendChild(card);
+            });
         });
 
-        // Tải dữ liệu từ LocalStorage
-        function loadPhotosFromStorage() {
-            try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (stored) {
-                    photos = JSON.parse(stored);
-                } else {
-                    photos = [...SAMPLE_PHOTOS];
-                    savePhotosToStorage();
-                }
-            } catch (error) {
-                console.error('Lỗi đọc LocalStorage:', error);
-                photos = [...SAMPLE_PHOTOS];
-            }
-        }
-
-        // Lưu dữ liệu vào LocalStorage
-        function savePhotosToStorage() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(photos));
-            } catch (error) {
-                showToast('Bộ nhớ trình duyệt đã đầy! Hãy xóa bớt ảnh cũ để tải thêm.', 'error');
-                console.error('Lỗi lưu LocalStorage:', error);
-            }
-        }
-
-        // Khôi phục dữ liệu mẫu
-        function resetDemoData() {
-            photos = [...SAMPLE_PHOTOS];
-            savePhotosToStorage();
-            resetFilters();
-            showToast('Đã khôi phục bộ sưu tập ảnh mẫu ban đầu!', 'success');
-        }
-
-        // Thiết lập các sự kiện tương tác
-        function setupEventListeners() {
-            // Tìm kiếm (Desktop & Mobile)
-            const searchInput = document.getElementById('searchInput');
-            const mobileSearchInput = document.getElementById('mobileSearchInput');
-
-            searchInput.addEventListener('input', (e) => {
-                searchQuery = e.target.value.trim().toLowerCase();
-                mobileSearchInput.value = e.target.value;
-                renderGallery();
-            });
-
-            mobileSearchInput.addEventListener('input', (e) => {
-                searchQuery = e.target.value.trim().toLowerCase();
-                searchInput.value = e.target.value;
-                renderGallery();
-            });
-
-            // Lọc danh mục
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            filterBtns.forEach(btn => {
-                btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => {
-                        b.classList.remove('bg-slate-900', 'text-white', 'active');
-                        b.classList.add('bg-slate-100', 'text-slate-600');
-                    });
-                    btn.classList.remove('bg-slate-100', 'text-slate-600');
-                    btn.classList.add('bg-slate-900', 'text-white', 'active');
-                    
-                    currentCategory = btn.getAttribute('data-category');
-                    renderGallery();
-                });
-            });
-
-            // Sắp xếp
-            document.getElementById('sortSelect').addEventListener('change', (e) => {
-                currentSort = e.target.value;
-                renderGallery();
-            });
-
-            // Kéo thả & chọn file tải lên
-            const dropZone = document.getElementById('dropZone');
-            const fileInput = document.getElementById('fileInput');
-
-            dropZone.addEventListener('click', () => {
-                if (!selectedImageBase64) {
-                    fileInput.click();
-                }
-            });
-
-            fileInput.addEventListener('change', (e) => {
-                if (e.target.files && e.target.files[0]) {
-                    processImageFile(e.target.files[0]);
-                }
-            });
-
-            // Hiệu ứng kéo thả (Drag & Drop)
-            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-                dropZone.addEventListener(eventName, (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                }, false);
-            });
-
-            ['dragenter', 'dragover'].forEach(eventName => {
-                dropZone.addEventListener(eventName, () => {
-                    dropZone.classList.add('border-sky-500', 'bg-sky-50');
-                }, false);
-            });
-
-            ['dragleave', 'drop'].forEach(eventName => {
-                dropZone.addEventListener(eventName, () => {
-                    dropZone.classList.remove('border-sky-500', 'bg-sky-50');
-                }, false);
-            });
-
-            dropZone.addEventListener('drop', (e) => {
-                const dt = e.dataTransfer;
-                const files = dt.files;
-                if (files && files[0]) {
-                    processImageFile(files[0]);
-                }
-            });
-
-            // Xử lý Form Submit
-            document.getElementById('uploadForm').addEventListener('submit', handleUploadSubmit);
-
-            // Đóng modal bằng phím ESC
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Escape') {
-                    closeUploadModal();
-                    closeLightbox(null, true);
-                }
-            });
-        }
-
-        // Xử lý và nén ảnh bằng Canvas để tiết kiệm LocalStorage
-        function processImageFile(file) {
-            if (!file.type.startsWith('image/')) {
-                showToast('Vui lòng chỉ chọn tệp định dạng hình ảnh (JPG, PNG, WEBP)!', 'error');
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    // Thay đổi kích thước tối đa về chiều rộng 1000px để lưu mượt mà trên LocalStorage
-                    const MAX_WIDTH = 1000;
-                    let width = img.width;
-                    let height = img.height;
-
-                    if (width > MAX_WIDTH) {
-                        height = Math.round((height * MAX_WIDTH) / width);
-                        width = MAX_WIDTH;
-                    }
-
-                    const canvas = document.createElement('canvas');
-                    canvas.width = width;
-                    canvas.height = height;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, width, height);
-
-                    // Xuất ra JPEG chất lượng 82%
-                    selectedImageBase64 = canvas.toDataURL('image/jpeg', 0.82);
-
-                    // Hiển thị ảnh xem trước
-                    document.getElementById('imagePreview').src = selectedImageBase64;
-                    document.getElementById('dropZonePrompt').classList.add('hidden');
-                    document.getElementById('imagePreviewContainer').classList.remove('hidden');
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
-
-        // Xóa ảnh đang chọn trong form
-        function clearSelectedImage(event) {
-            if (event) event.stopPropagation();
-            selectedImageBase64 = null;
-            document.getElementById('fileInput').value = '';
-            document.getElementById('imagePreview').src = '';
-            document.getElementById('imagePreviewContainer').classList.add('hidden');
-            document.getElementById('dropZonePrompt').classList.remove('hidden');
-        }
-
-        // Xử lý đăng ảnh mới
-        function handleUploadSubmit(e) {
+        // Xử lý đăng ảnh
+        document.getElementById('uploadForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = 'Đang tải lên...';
 
-            if (!selectedImageBase64) {
-                showToast('Bạn chưa chọn bức ảnh nào để tải lên!', 'error');
-                return;
+            try {
+                const file = document.getElementById('imageInput').files[0];
+                const author = document.getElementById('authorInput').value;
+                const caption = document.getElementById('captionInput').value;
+
+                const compressedBase64 = await compressImage(file);
+                await addDoc(photosCol, {
+                    imageUrl: compressedBase64,
+                    author: author,
+                    caption: caption,
+                    likes: 0,
+                    createdAt: Date.now()
+                });
+
+                document.getElementById('uploadForm').reset();
+                closeModal();
+            } catch (err) {
+                alert('Có lỗi xảy ra: ' + err.message);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Đăng lên cho mọi người xem';
             }
+        });
 
-            const title = document.getElementById('photoTitle').value.trim();
-            const category = document.getElementById('photoCategory').value;
-            const author = document.getElementById('photoAuthor').value.trim() || 'Thành viên ẩn danh';
-            const description = document.getElementById('photoDesc').value.trim() || 'Không có mô tả thêm.';
+        // Thả tim
+        window.likePhoto = async (id) => {
+            const photoRef = doc(db, "photos", id);
+            await updateDoc(photoRef, { likes: increment(1) });
+        };
 
-            const newPhoto = {
-                id: 'photo-' + Date.now(),
-                title: title,
-                description: description,
-                author: author,
-                category: category,
-                imageUrl: selectedImageBase64,
-                likes: 1,
-                liked: true,
-                createdAt: Date.now()
-            };
-
-            // Thêm lên đầu danh sách
-            photos.unshift(newPhoto);
-            savePhotosToStorage();
-            
-            closeUploadModal();
-            resetFilters();
-            showToast('Đăng ảnh thành công! Mọi người đã có thể chiêm ngưỡng tác phẩm của bạn.', 'success');
-        }
-
-        // Render danh sách ảnh ra lưới Masonry
-        function renderGallery() {
-            const grid = document.getElementById('galleryGrid');
-            const emptyState = document.getElementById('emptyState');
-            const photoCountEl = document.getElementById('photoCount');
-            const favCountBadge = document.getElementById('favCountBadge');
-
-            // Cập nhật số lượng ảnh đã thích
-            const totalLiked = photos.filter(p => p.liked).length;
-            favCountBadge.textContent = totalLiked;
-
-            // Lọc ảnh
-            let filteredPhotos = photos.filter(photo => {
-                // Lọc theo danh mục
-                if (currentCategory === 'favorites' && !photo.liked) return false;
-                if (currentCategory !== 'all' && currentCategory !== 'favorites' && photo.category !== currentCategory) return false;
-
-                // Lọc theo từ khóa tìm kiếm
-                if (searchQuery) {
-                    const matchTitle = photo.title.toLowerCase().includes(searchQuery);
-                    const matchDesc = photo.description.toLowerCase().includes(searchQuery);
-                    const matchAuthor = photo.author.toLowerCase().includes(searchQuery);
-                    return matchTitle || matchDesc || matchAuthor;
-                }
-                return true;
-            });
-
-            // Sắp xếp ảnh
-            filteredPhotos.sort((a, b) => {
-                if (currentSort === 'popular') {
-                    return b.likes - a.likes;
-                }
-                return b.createdAt - a.createdAt;
-            });
-
-            photoCountEl.textContent = filteredPhotos.length;
-
-            // Kiểm tra danh sách trống
-            if (filteredPhotos.length === 0) {
-                grid.innerHTML = '';
-                emptyState.classList.remove('hidden');
-                emptyState.classList.add('flex');
-                return;
-            } else {
-                emptyState.classList.add('hidden');
-                emptyState.classList.remove('flex');
-            }
-
-            // Tạo HTML cho từng thẻ ảnh
-            grid.innerHTML = filteredPhotos.map(photo => {
-                const heartClass = photo.liked ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-600 group-hover/like:text-rose-500';
-                const timeAgo = formatTimeAgo(photo.createdAt);
-                const categoryName = CATEGORY_LABELS[photo.category] || 'Khác';
-                const authorInitial = photo.author.charAt(0).toUpperCase();
-
-                return `
-                    <article class="masonry-item group bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                        <!-- Khung ảnh -->
-                        <div class="relative overflow-hidden bg-slate-100 cursor-zoom-in" onclick="openLightbox('${photo.id}')">
-                            <img src="${photo.imageUrl}" alt="${escapeHtml(photo.title)}" loading="lazy"
-                                onerror="this.src='https://placehold.co/600x400/e2e8f0/64748b?text=Anh+Khong+Tai+Duoc'"
-                                class="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500">
-                            
-                            <!-- Lớp phủ khi hover -->
-                            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4">
-                                <div class="flex justify-between items-start">
-                                    <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-white/90 text-slate-800 backdrop-blur-sm shadow-sm">
-                                        ${categoryName}
-                                    </span>
-                                    <button onclick="toggleLike(event, '${photo.id}')" class="w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-sm transition-transform active:scale-90" title="Thả tim">
-                                        <i class="${photo.liked ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-700'}"></i>
-                                    </button>
-                                </div>
-                                <p class="text-white/90 text-xs line-clamp-2">${escapeHtml(photo.description)}</p>
-                            </div>
-                        </div>
-
-                        <!-- Phần thông tin bên dưới ảnh -->
-                        <div class="p-4">
-                            <h3 onclick="openLightbox('${photo.id}')" class="font-semibold text-slate-800 text-base mb-1 line-clamp-1 cursor-pointer hover:text-sky-600 transition-colors">
-                                ${escapeHtml(photo.title)}
-                            </h3>
-                            
-                            <div class="flex items-center justify-between pt-2 mt-2 border-t border-slate-100">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 text-white text-xs font-bold flex items-center justify-center shrink-0">
-                                        ${authorInitial}
-                                    </div>
-                                    <div class="truncate">
-                                        <p class="text-xs font-medium text-slate-700 truncate">${escapeHtml(photo.author)}</p>
-                                        <p class="text-[11px] text-slate-400">${timeAgo}</p>
-                                    </div>
-                                </div>
-
-                                <button onclick="toggleLike(event, '${photo.id}')" class="group/like flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-rose-50 transition-colors shrink-0">
-                                    <i id="heart-icon-${photo.id}" class="${heartClass} text-sm transition-transform"></i>
-                                    <span class="text-xs font-semibold ${photo.liked ? 'text-rose-600' : 'text-slate-600'}">${photo.likes}</span>
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-                `;
-            }).join('');
-        }
-
-        // Xử lý thả tim / yêu thích
-        function toggleLike(event, photoId) {
-            if (event) event.stopPropagation();
-            
-            const photo = photos.find(p => p.id === photoId);
-            if (!photo) return;
-
-            photo.liked = !photo.liked;
-            photo.likes += photo.liked ? 1 : -1;
-
-            savePhotosToStorage();
-            renderGallery();
-
-            // Hiệu ứng rung nhẹ icon tim
-            const icon = document.getElementById(`heart-icon-${photoId}`);
-            if (icon && photo.liked) {
-                icon.classList.add('animate-heartbeat');
-            }
-
-            // Cập nhật nếu đang mở Lightbox
-            if (currentLightboxPhotoId === photoId) {
-                updateLightboxLikeUI(photo);
-            }
-        }
-
-        // Đặt lại bộ lọc về mặc định
-        function resetFilters() {
-            currentCategory = 'all';
-            searchQuery = '';
-            document.getElementById('searchInput').value = '';
-            document.getElementById('mobileSearchInput').value = '';
-            
-            const filterBtns = document.querySelectorAll('.filter-btn');
-            filterBtns.forEach(b => {
-                if (b.getAttribute('data-category') === 'all') {
-                    b.classList.remove('bg-slate-100', 'text-slate-600');
-                    b.classList.add('bg-slate-900', 'text-white', 'active');
-                } else {
-                    b.classList.remove('bg-slate-900', 'text-white', 'active');
-                    b.classList.add('bg-slate-100', 'text-slate-600');
-                }
-            });
-            renderGallery();
-        }
-
-        // ==========================================
-        // ĐIỀU KHIỂN MODAL UPLOAD & LIGHTBOX
-        // ==========================================
-        function openUploadModal() {
+        window.openModal = () => {
             document.getElementById('uploadModal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.add('flex');
+        };
+        window.closeModal = () => {
             document.getElementById('uploadModal').classList.add('hidden');
-            document.body.style.overflow = '';
-            document.getElementById('uploadForm').reset();
-            clearSelectedImage();
-        }
-
-        function openLightbox(photoId) {
-            const photo = photos.find(p => p.id === photoId);
-            if (!photo) return;
-
-            currentLightboxPhotoId = photoId;
-
-            document.getElementById('lightboxImg').src = photo.imageUrl;
-            document.getElementById('lightboxTitle').textContent = photo.title;
-            document.getElementById('lightboxDesc').textContent = photo.description;
-            document.getElementById('lightboxAuthor').textContent = photo.author;
-            document.getElementById('lightboxAvatar').textContent = photo.author.charAt(0).toUpperCase();
-            document.getElementById('lightboxDate').textContent = formatTimeAgo(photo.createdAt);
-            document.getElementById('lightboxCategoryBadge').textContent = CATEGORY_LABELS[photo.category] || 'Khác';
-
-            updateLightboxLikeUI(photo);
-
-            document.getElementById('lightboxModal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function updateLightboxLikeUI(photo) {
-            const btn = document.getElementById('lightboxLikeBtn');
-            const icon = document.getElementById('lightboxLikeIcon');
-            const count = document.getElementById('lightboxLikeCount');
-
-            count.textContent = photo.likes;
-            if (photo.liked) {
-                btn.classList.add('border-rose-200', 'bg-rose-50', 'text-rose-600');
-                btn.classList.remove('border-slate-200', 'text-slate-700');
-                icon.className = 'fa-solid fa-heart text-rose-500 text-lg animate-heartbeat';
-            } else {
-                btn.classList.remove('border-rose-200', 'bg-rose-50', 'text-rose-600');
-                btn.classList.add('border-slate-200', 'text-slate-700');
-                icon.className = 'fa-regular fa-heart text-lg';
-            }
-        }
-
-        function toggleLikeFromLightbox() {
-            if (currentLightboxPhotoId) {
-                toggleLike(null, currentLightboxPhotoId);
-            }
-        }
-
-        function closeLightbox(event, force = false) {
-            if (force || (event && event.target.id === 'lightboxModal')) {
-                document.getElementById('lightboxModal').classList.add('hidden');
-                document.body.style.overflow = '';
-                currentLightboxPhotoId = null;
-            }
-        }
-
-        // Tải ảnh hiện tại về thiết bị
-        function downloadCurrentImage() {
-            const photo = photos.find(p => p.id === currentLightboxPhotoId);
-            if (!photo) return;
-
-            const link = document.createElement('a');
-            link.href = photo.imageUrl;
-            link.download = `${photo.title.replace(/\s+/g, '_')}.jpg`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast('Đang tải hình ảnh xuống thiết bị...', 'success');
-        }
-
-        // Xóa ảnh hiện tại (không dùng confirm() theo quy chuẩn)
-        function deleteCurrentImage() {
-            if (!currentLightboxPhotoId) return;
-            
-            photos = photos.filter(p => p.id !== currentLightboxPhotoId);
-            savePhotosToStorage();
-            closeLightbox(null, true);
-            renderGallery();
-            showToast('Đã xóa bức ảnh khỏi thư viện.', 'info');
-        }
-
-        // ==========================================
-        // HÀM TIỆN ÍCH (HELPERS)
-        // ==========================================
-        function formatTimeAgo(timestamp) {
-            const seconds = Math.floor((Date.now() - timestamp) / 1000);
-            if (seconds < 60) return 'Vừa xong';
-            const minutes = Math.floor(seconds / 60);
-            if (minutes < 60) return `${minutes} phút trước`;
-            const hours = Math.floor(minutes / 60);
-            if (hours < 24) return `${hours} giờ trước`;
-            const days = Math.floor(hours / 24);
-            if (days < 30) return `${days} ngày trước`;
-            return new Date(timestamp).toLocaleDateString('vi-VN');
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toastContainer');
-            const toast = document.createElement('div');
-            
-            let bgClass = 'bg-slate-800 text-white';
-            let iconClass = 'fa-solid fa-circle-info text-sky-400';
-            
-            if (type === 'success') {
-                bgClass = 'bg-slate-900 text-white border border-emerald-500/30';
-                iconClass = 'fa-solid fa-circle-check text-emerald-400';
-            } else if (type === 'error') {
-                bgClass = 'bg-rose-600 text-white';
-                iconClass = 'fa-solid fa-circle-exclamation text-white';
-            }
-
-            toast.className = `${bgClass} px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium transform translate-y-4 opacity-0 transition-all duration-300 pointer-events-auto max-w-sm`;
-            toast.innerHTML = `<i class="${iconClass} text-base"></i><span>${message}</span>`;
-
-            container.appendChild(toast);
-
-            // Kích hoạt hiệu ứng xuất hiện
-            requestAnimationFrame(() => {
-                toast.classList.remove('translate-y-4', 'opacity-0');
-            });
-
-            // Tự động ẩn sau 3.5 giây
-            setTimeout(() => {
-                toast.classList.add('translate-y-4', 'opacity-0');
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
+            document.getElementById('uploadModal').classList.remove('flex');
+        };
     </script>
 </body>
 </html>
