@@ -16,7 +16,7 @@
 </head>
 <body class="bg-gray-50 text-gray-800 font-sans">
 
-    <!-- Header -->
+    
     <header class="bg-white shadow-sm sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
             <div class="flex items-center space-x-2">
@@ -30,7 +30,7 @@
         </div>
     </header>
 
-    <!-- Main Gallery -->
+   
     <main class="max-w-7xl mx-auto px-4 py-8">
         <div id="loading" class="text-center py-12 text-gray-500">
             <i class="fas fa-spinner fa-spin text-3xl mb-2 text-indigo-600"></i>
@@ -39,7 +39,7 @@
         <div id="gallery" class="masonry"></div>
     </main>
 
-    <!-- Upload Modal -->
+    
     <div id="uploadModal" class="fixed inset-0 bg-black bg-opacity-60 hidden items-center justify-center z-50 p-4">
         <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
             <div class="flex justify-between items-center mb-4">
@@ -66,29 +66,27 @@
         </div>
     </div>
 
-    <!-- Firebase SDK -->
+    
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // ==========================================
-        // DÁN MÃ CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY:
+        
         const firebaseConfig = {
-  apiKey: "AIzaSyBUiX6Ypg7G03uKmn6NbjsKDW4GUZZuoNc",
-  authDomain: "anhcongdong.firebaseapp.com",
-  projectId: "anhcongdong",
-  storageBucket: "anhcongdong.firebasestorage.app",
-  messagingSenderId: "848930757537",
-  appId: "1:848930757537:web:cbec77f1762acf511c09e0",
-  measurementId: "G-80Y8K12CM6"
-};
-        // ==========================================
-
+              apiKey: "AIzaSyBUiX6Ypg7G03uKmn6NbjsKDW4GUZZuoNc",
+              authDomain: "anhcongdong.firebaseapp.com",
+              projectId: "anhcongdong",
+              storageBucket: "anhcongdong.firebasestorage.app",
+              messagingSenderId: "848930757537",
+              appId: "1:848930757537:web:cbec77f1762acf511c09e0",
+              measurementId: "G-80Y8K12CM6"
+            };
+        
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const photosCol = collection(db, "photos");
 
-        // Hàm nén ảnh tự động để lưu mượt mà trên Firestore
+        
         function compressImage(file) {
             return new Promise((resolve) => {
                 const reader = new FileReader();
@@ -110,7 +108,7 @@
             });
         }
 
-        // Lắng nghe dữ liệu thời gian thực
+       
         const q = query(photosCol, orderBy("createdAt", "desc"));
         onSnapshot(q, (snapshot) => {
             document.getElementById('loading').style.display = 'none';
@@ -137,7 +135,7 @@
             });
         });
 
-        // Xử lý đăng ảnh
+       
         document.getElementById('uploadForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const btn = document.getElementById('submitBtn');
@@ -168,7 +166,7 @@
             }
         });
 
-        // Thả tim
+        
         window.likePhoto = async (id) => {
             const photoRef = doc(db, "photos", id);
             await updateDoc(photoRef, { likes: increment(1) });
